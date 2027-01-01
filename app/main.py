@@ -1,3 +1,4 @@
+import os
 from __future__ import annotations
 
 import sqlite3
@@ -11,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.guardrails import redact_pii
 
-DB_PATH = Path(__file__).resolve().parent.parent / "founder_edge.db"
+DB_PATH = Path("/tmp/founder_edge.db") if os.environ.get("VERCEL") else Path(__file__).resolve().parent.parent / "founder_edge.db"
 
 
 def get_conn(db_path: Path = DB_PATH) -> sqlite3.Connection:
