@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SahaayakAI — Founder's Edge Copilot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-5xl mx-auto p-6 space-y-6">
+    <header class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">SahaayakAI — Founder's Edge</h1>
+        <p class="text-sm text-slate-600">Always-on GenAI co-founder &amp; micro-ops copilot for underserved founders.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="langSelect" class="text-sm font-medium">Language:</label>
+        <select id="langSelect" class="border rounded-lg px-3 py-1.5 text-sm bg-slate-50">
+          <option value="te" selected>Telugu (తెలుగు)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-semibold">1. Idea &amp; Unit Economics Pressure-Test</h2>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <label class="col-span-2">Founder Name
+            <input id="founderName" value="Lakshmi Devi" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label class="col-span-2">Business Idea / Notes
+            <input id="ideaInput" value="Home-style millet snacks &amp; pickles" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label>Unit Cost (INR)
+            <input id="unitCost" type="number" value="85" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label>Selling Price (INR)
+            <input id="sellPrice" type="number" value="140" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label>Fixed Monthly Cost (INR)
+            <input id="fixedCost" type="number" value="8000" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label>Initial Budget (INR)
+            <input id="budget" type="number" value="35000" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+        </div>
+        <button id="runTestBtn" class="w-full bg-slate-900 text-white rounded-xl py-2.5 font-medium hover:bg-slate-800">
+          Run Pressure Test &amp; PII Redaction
+        </button>
+        <div id="testResult" class="text-sm bg-slate-100 rounded-xl p-4 space-y-2">
+          Click "Run Pressure Test" to evaluate margins, break-even, and compliance.
+        </div>
+      </section>
+
+      <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <h2 class="text-lg font-semibold">2. 30-Second Vernacular Pitch &amp; Inventory</h2>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <label class="col-span-2">Business Name
+            <input id="bizName" value="Godavari Millet Kitchen" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label>Ask (INR)
+            <input id="askInr" type="number" value="50000" class="mt-1 w-full border rounded-lg px-3 py-2" />
+          </label>
+          <label>SKU Stock / Reorder
+            <div class="flex gap-2 mt-1">
+              <input id="stockQty" type="number" value="12" class="w-1/2 border rounded-lg px-2 py-2" />
+              <input id="reorderLvl" type="number" value="20" class="w-1/2 border rounded-lg px-2 py-2" />
+            </div>
+          </label>
+        </div>
+        <div class="flex gap-2">
+          <button id="pitchBtn" class="flex-1 bg-indigo-600 text-white rounded-xl py-2.5 font-medium hover:bg-indigo-500">
+            Generate Pitch
+          </button>
+          <button id="invBtn" class="flex-1 bg-emerald-600 text-white rounded-xl py-2.5 font-medium hover:bg-emerald-500">
+            Check Stock Alert
+          </button>
+        </div>
+        <div id="pitchOut" class="text-sm bg-indigo-50 border border-indigo-100 rounded-xl p-4"></div>
+        <div id="invOut" class="text-sm bg-emerald-50 border border-emerald-100 rounded-xl p-4"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function redactPii(text) {
+      return text
+        .replace(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g, "[REDACTED_ID]")
+        .replace(/\b[A-Z]{5}[0-9]{4}[A-Z]\b/g, "[REDACTED_PAN]")
+        .replace(/(?:\+91[\s-]?)?[6-9]\d{9}\b/g, "[REDACTED_PHONE]");
+    }
+
+    document.getElementById("runTestBtn").addEventListener("click", () => {
+      const cost = Number(document.getElementById("unitCost").value || 0);
+      const price = Number(document.getElementById("sellPrice").value || 0);
+      const fixedCost = Number(document.getElementById("fixedCost").value || 0);
+      const budget = Number(document.getElementById("budget").value || 0);
+      const idea = redactPii(document.getElementById("ideaInput").value || "");
+      const contrib = price - cost;
+      const margin = price > 0 ? ((contrib / price) * 100).toFixed(1) : "0.0";
+      const breakEven = contrib > 0 ? Math.ceil(fixedCost / contrib) : "N/A";
+      const runway = fixedCost > 0 ? (budget / fixedCost).toFixed(1) : "N/A";
+      const flags = [];
+      if (contrib <= 0) flags.push("Negative/zero contribution margin.");
+      else if (Number(margin) < 25) flags.push("Thin gross margin (<25%).");
+      if (typeof breakEven === "number" && breakEven > 500) flags.push("High break-even volume (>500/mo).");
+
+      document.getElementById("testResult").innerHTML = `
+        <div><strong>Sanitized Idea:</strong> ${idea}</div>
+        <div><strong>Contribution:</strong> ₹${contrib.toFixed(2)} | <strong>Margin:</strong> ${margin}%</div>
+        <div><strong>Break-even:</strong> ${breakEven} units/mo | <strong>Runway:</strong> ${runway} months</div>
+        <div><strong>Flags:</strong> ${flags.length ? flags.join(" ") : "Healthy baseline"}</div>
+        <div><strong>Compliance:</strong> Udyam, Municipal Trade License, GST threshold check, FSSAI (if food).</div>
+      `;
+    });
+
+    document.getElementById("pitchBtn").addEventListener("click", () => {
+      const lang = document.getElementById("langSelect").value;
+      const biz = redactPii(document.getElementById("bizName").value || "Sahaayak Venture");
+      const ask = Number(document.getElementById("askInr").value || 0).toLocaleString("en-IN");
+      const templates = {
+        te: `30-సెకన్ల పిచ్: ${biz} స్థానిక కుటుంబాలకు పోషకమైన చిరుతిళ్లు అందిస్తుంది. స్టాక్ కోసం ₹${ask} అవసరం.`,
+        hi: `30-सेकंड पिच: ${biz} स्थानीय परिवारों को स्वस्थ उत्पाद देता है। कार्यशील पूंजी के लिए ₹${ask} आवश्यक है।`,
+        en: `30-sec Pitch: ${biz} serves local households with reliable goods. Seeking ₹${ask} for inventory & growth.`
+      };
+      document.getElementById("pitchOut").textContent = templates[lang];
+    });
+
+    document.getElementById("invBtn").addEventListener("click", () => {
+      const stock = Number(document.getElementById("stockQty").value || 0);
+      const reorder = Number(document.getElementById("reorderLvl").value || 0);
+      const alert = stock <= reorder;
+      localStorage.setItem("sahaayak_stock", JSON.stringify({ stock, reorder, alert }));
+      document.getElementById("invOut").innerHTML = alert
+        ? `<strong>REORDER ALERT:</strong> Stock (${stock}) &le; Reorder level (${reorder}). Restock immediately.`
+        : `<strong>Stock Healthy:</strong> ${stock} units available (reorder at ${reorder}).`;
+    });
+  </script>
+</body>
+</html>
+```[cite: 11]
+
+### 2. `vercel.json`
+```json
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
+```[cite: 12]
